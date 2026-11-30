@@ -509,14 +509,14 @@
   <select id="sectorFilter"><option value="">All sectors</option></select>
   <select id="cityFilter"><option value="">All cities</option></select>
   <select id="techFilter"><option value="">All underlying tech</option></select>
-  <select id="statusFilter"><option value="">All status</option></select>
   <select id="sortBy">
     <option value="name">Sort: Name (A–Z)</option>
     <option value="year-desc">Sort: Newest founded</option>
     <option value="year-asc">Sort: Oldest founded</option>
     <option value="featured">Sort: Featured first</option>
   </select>
-  <span class="count-pill" id="countPill">loading…</span>
+  <button type="button" class="unl-filter" id="unlFilter" aria-pressed="false" hidden></button>
+  <span class="count-pill" id="countPill" hidden></span>
 </div>
 
 <main>
@@ -1076,7 +1076,6 @@ function applyFilters(){
   const q = document.getElementById('search').value.trim().toLowerCase();
   const tokens = q ? q.split(/\s+/) : [];
   const sector = document.getElementById('sectorFilter').value;
-  const status = document.getElementById('statusFilter').value;
   const techVal = document.getElementById('techFilter').value;
   const city = document.getElementById('cityFilter').value;
   const sortBy = document.getElementById('sortBy').value;
@@ -1084,7 +1083,7 @@ function applyFilters(){
   let list = ALL.filter(row=>{
     if(tokens.length && !tokens.every(t => ULData.hay(row).includes(t))) return false;
     if(sector && row['Sector'] !== sector) return false;
-    if(status && row['Status'] !== status) return false;
+    if(window.__unlOnly && !(window.ULUnlisted && window.ULUnlisted.has(row))) return false;
     if(city && row['Headquarters'] !== city) return false;
     if(techVal && !splitList(row['Underlying Tech']).some(t => t.toLowerCase() === techVal.toLowerCase())) return false;
     return true;
@@ -1106,7 +1105,6 @@ function applyFilters(){
 
 function populateFilters(data){
   const sectors = [...new Set(data.map(r=>r['Sector']).filter(Boolean))].sort();
-  const statuses = [...new Set(data.map(r=>r['Status']).filter(v=>clean(v)))].sort();
   // Underlying Tech is a multi-value cell (comma-separated), so flatten across all rows first.
   const techValues = [...new Set(data.flatMap(r=>splitList(r['Underlying Tech'])))].sort();
 
@@ -1123,10 +1121,6 @@ function populateFilters(data){
   const sf = document.getElementById('sectorFilter');
   sf.querySelectorAll('option:not(:first-child)').forEach(o=>o.remove());
   sectors.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sf.appendChild(o); });
-
-  const stf = document.getElementById('statusFilter');
-  stf.querySelectorAll('option:not(:first-child)').forEach(o=>o.remove());
-  statuses.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; stf.appendChild(o); });
 
   const tf = document.getElementById('techFilter');
   tf.querySelectorAll('option:not(:first-child)').forEach(o=>o.remove());
@@ -1394,7 +1388,7 @@ function logMissedSearch(term){
 loadData();
 
 document.getElementById('search').addEventListener('input', applyFilters);
-['sectorFilter','cityFilter','techFilter','statusFilter','sortBy'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+['sectorFilter','cityFilter','techFilter','sortBy'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
 
 // Press "/" anywhere to jump to the Ledger filter search.
 document.addEventListener('keydown', e=>{
