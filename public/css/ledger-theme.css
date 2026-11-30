@@ -26,3 +26,20 @@ input[type="text"]:focus,select:focus{box-shadow:0 0 0 3px rgba(217,164,65,.16)}
 .feat-card{border-radius:12px}
 .compare-tray{border-radius:12px;backdrop-filter:blur(10px)}
 @media(prefers-reduced-motion:reduce){.ul-enter .card,.overlay.open .modal{animation:none}.card{transition:none}}
+
+/* Card micro-interactions: a gold line draws across the top, the logo tilts, details lean in */
+.card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,var(--gold),rgba(217,164,65,0));transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.card:hover::before{transform:scaleX(1)}
+.card .logo,.card .logo-fallback{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.card:hover .logo,.card:hover .logo-fallback{transform:rotate(-5deg) scale(1.08)}
+.card .funding{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.card:hover .funding{transform:translateX(3px)}
+.card .sector-tag{transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s}
+.card:hover .sector-tag{transform:translateY(-2px)}
+.card-edge{transition:padding-left .3s cubic-bezier(.2,.8,.2,1)}
+.card:hover .card-edge{padding-left:16px}
+.share-btn svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.share-btn:hover svg{transform:translateY(-2px) rotate(-10deg)}
+.compare-btn:hover{background:rgba(58,143,138,.16)}
+.compare-btn.selected:hover{background:var(--teal)}
+@media(prefers-reduced-motion:reduce){.card::before,.card .logo,.card .logo-fallback,.card .funding,.card .sector-tag,.card-edge,.share-btn svg{transition:none}.card:hover .logo,.card:hover .logo-fallback,.card:hover .funding,.card:hover .sector-tag{transform:none}}
