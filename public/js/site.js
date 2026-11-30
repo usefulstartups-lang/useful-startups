@@ -147,12 +147,28 @@ function wireForm(S){
 
 const words=(t,n)=>String(t).split(/\s+/).filter(Boolean).map((w,i)=>`<span class="w"><span style="--i:${n+i}">${esc(w)}</span></span>`).join(" ");
 async function homePage(S,P,H){
+ _oak=S.oak_name||"Oak Sprouts";
  const cards=sections(P,"home");
  const steps=sections(P,"steps");
  const out=`<section class="ul-hero"><div class="ul-aurora"></div><div class="ul-wrap"><div class="ul-eyebrow">${esc(S.hero_eyebrow)}</div>
  <h1>${words(S.hero_title,0)} <em>${words(S.hero_accent,S.hero_title.split(/\s+/).length)}</em></h1><p class="ul-lead">${esc(S.hero_subtext)}</p>
  <div id="ulGSearch"></div>
  <div class="ul-cta"><a class="ul-btn" href="${esc(url(S.cta1_url))}">${esc(S.cta1_label)}</a>${S.cta2_label?`<a class="ul-btn ghost" href="${esc(url(S.cta2_url))}">${esc(S.cta2_label)}</a>`:""}</div><div class="ul-tape" id="ulTape" hidden><div class="ul-tape-in" id="ulTapeIn"></div></div></div></section>
+ <section class="ul-sec ul-unl" id="ulUnl" hidden><div class="ul-wrap ul-unl-in">
+  <div class="ul-unl-copy">
+   <p class="ul-unl-kick">Unlisted shares, through ${esc(S.oak_name||"Oak Sprouts")}</p>
+   <h2>Own a piece before the bell rings.</h2>
+   <p class="ul-lead">Some startups in our Ledger sell shares years before they list. A few of those shares are on our shelf today. Where we have one, a one-page summary sits beside the name, so you can read first and call later.</p>
+   <div class="ul-unl-count"><b id="ulUnlN">0</b><span id="ulUnlL">companies on the shelf today</span></div>
+   <div class="ul-cta"><a class="ul-btn" href="ledger.html#unlisted">Browse the shelf</a><a class="ul-btn ghost" id="ulUnlAsk" target="_blank" rel="noopener" href="#">Ask for a company we don't list</a></div>
+   <p class="ul-unl-risk">Unlisted shares can be hard to sell and are priced by negotiation. This is information, not advice.</p>
+  </div>
+  <div class="ul-unl-stage" id="ulStage" aria-label="Startups with unlisted shares available" role="group">
+   <div class="ul-unl-deck" id="ulDeck"></div>
+   <div class="ul-unl-ctl"><button type="button" id="ulPrev" aria-label="Previous company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div class="ul-unl-dots" id="ulDots"></div><button type="button" id="ulNext" aria-label="Next company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+   <p class="ul-unl-hint">Move over the front card to tilt it. Click one behind to bring it forward.</p>
+  </div>
+ </div></section>
  <section class="ul-sec ul-pulse" id="ulPulse" hidden><div class="ul-wrap"><div class="ul-head"><h2>What's new in the Ledger</h2><a class="ul-link" href="ledger.html">Open the Ledger →</a></div>
  <div class="ul-pulse-grid"><a class="ul-week rv" id="ulWeek" href="ledger.html"></a>
  <div class="ul-pulse-side"><div class="ul-box rv"><h3>Recently added</h3><div id="ulRecent"></div></div>
@@ -165,6 +181,68 @@ async function homePage(S,P,H){
  <section class="ul-sec" id="ulNews" hidden><div class="ul-wrap"><div class="ul-head"><div><div class="ul-eyebrow">Latest</div><h2>From The Runway</h2></div><a class="ul-link" href="news.html">All stories →</a></div><div class="ul-grid" id="ulNewsGrid"></div></div></section>`;
  return out;
 }
+// ====== Home: unlisted shares highlight (3D certificate stack) ======
+const OAK_WA="917788990390"; // Oak Sprouts WhatsApp, same number the Ledger uses
+const nkey=x=>String(x||"").toLowerCase().replace(/\b(pvt|private|ltd|limited|llp|inc)\b/g," ").replace(/[^a-z0-9]/g,"");
+async function unlHighlight(rows){
+ const sec=$("#ulUnl");if(!sec)return;
+ let U=null;try{U=(await ULData.load(["unlisted"])).unlisted}catch(e){}
+ if(!U||!U.length)return;
+ const L=new Map();rows.forEach(r=>L.set(nkey(r["Startup Name"]),r));
+ const seen=new Set(),items=[];
+ U.forEach(r=>{
+  if(/^(no|false|0|hide|hidden)$/i.test(clean(String(r.Visible||""))))return;
+  const nm=clean(String(r["Startup Name"]||r["Company Name"]||r.Name||Object.values(r)[0]||""));if(!nm)return;
+  const k=nkey(nm);if(seen.has(k))return;seen.add(k);
+  let m=L.get(k);if(!m)clean(String(r["Also Known As"]||"")).split(",").forEach(a=>{if(!m)m=L.get(nkey(a))});
+  items.push({name:m?clean(m["Startup Name"]):nm,row:m,price:clean(String(r["Indicative Price"]||"")),
+   sum:clean(String(r["Investment Summary"]||r["One Pager"]||r["One-Pager"]||r["One pager"]||r.Summary||""))});
+ });
+ if(!items.length)return;
+ const list=items.slice(0,8),n=list.length;
+ const logo=m=>{if(!m)return"";const l=clean(m["Logo URL"]);if(l)return drive(l);const w=clean(m["Website URL"]);try{return w?"https://www.google.com/s2/favicons?domain="+new URL(/^https?:/.test(w)?w:"https://"+w).hostname+"&sz=128":""}catch(e){return""}};
+ const DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+ const deck=$("#ulDeck");
+ deck.innerHTML=list.map((it,i)=>{
+  const m=it.row,lg=logo(m),sub=m?[clean(m.Sector),pc(clean(m.Headquarters))].filter(Boolean).join(" · "):"";
+  const href=m?"ledger.html#s="+encodeURIComponent(it.name):"ledger.html#unlisted";
+  return `<a class="ul-cert" href="${esc(href)}" style="--e:${i}"><span class="ul-cert-glare"></span>
+   <span class="ul-cert-top"><em>Unlisted</em><small>via ${esc(S_oak())}</small></span>
+   <span class="ul-cert-mid">${lg?`<img src="${esc(lg)}" alt="" onerror="this.outerHTML='<span class=&quot;ul-cert-fb&quot;>${esc(initials(it.name))}</span>'">`:`<span class="ul-cert-fb">${esc(initials(it.name))}</span>`}<span class="ul-cert-nm"><b>${esc(it.name)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></span>
+   <span class="ul-cert-foot">${it.price?`<span class="ul-cert-pr"><small>Indicative price</small>${esc(it.price)}</span>`:`<span class="ul-cert-pr"><small>Price</small>On request</span>`}${it.sum?`<span class="ul-cert-doc">${DOC}1-page summary</span>`:""}</span>
+   <svg class="ul-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ulSl${i}" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><text><textPath href="#ulSl${i}">NOT ON AN EXCHANGE · NOT ON AN EXCHANGE · </textPath></text><circle cx="50" cy="50" r="24"/><path d="M41 52l7 7 12-15"/></svg></a>`}).join("");
+ const certs=[...deck.children],dots=$("#ulDots"),stage=$("#ulStage");
+ dots.innerHTML=list.map((it,i)=>`<button type="button" aria-label="Show ${esc(it.name)}"></button>`).join("");
+ const dbtn=[...dots.children];
+ let cur=0,timer=null,hold=false,vis_=false;
+ const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function layout(){certs.forEach((c,i)=>{const d=(i-cur+n)%n;c.style.setProperty("--d",d);c.style.zIndex=100-d;c.dataset.d=d;c.tabIndex=d===0?0:-1;if(d)["--rx","--ry"].forEach(k=>c.style.removeProperty(k))});dbtn.forEach((b,i)=>b.setAttribute("aria-current",i===cur?"true":"false"))}
+ const go=i=>{cur=(i+n)%n;layout();restart()};
+ function restart(){clearInterval(timer);if(RM||n<2||hold||!vis_||document.hidden)return;timer=setInterval(()=>go(cur+1),5200)}
+ certs.forEach((c,i)=>c.addEventListener("click",e=>{if(+c.dataset.d!==0){e.preventDefault();go(i)}}));
+ dbtn.forEach((b,i)=>b.onclick=()=>go(i));
+ $("#ulPrev").onclick=()=>go(cur-1);$("#ulNext").onclick=()=>go(cur+1);
+ if(n<2){$(".ul-unl-ctl").hidden=true}
+ stage.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+ // tilt the front card toward the pointer
+ if(!RM){
+  stage.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=stage.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,f=certs[cur];
+   stage.classList.add("tilting");f.style.setProperty("--ry",(px*18).toFixed(1)+"deg");f.style.setProperty("--rx",(-py*14).toFixed(1)+"deg");f.style.setProperty("--gx",((px+.5)*100).toFixed(0)+"%");f.style.setProperty("--gy",((py+.5)*100).toFixed(0)+"%")});
+  stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hold=true;clearInterval(timer)}});
+  stage.addEventListener("pointerleave",e=>{hold=false;stage.classList.remove("tilting");["--rx","--ry"].forEach(k=>certs[cur].style.removeProperty(k));restart()});
+ }
+ // swipe on touch screens
+ let sx=null;stage.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")sx=e.clientX});
+ stage.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
+ // count + entrance when it scrolls into view
+ const N=$("#ulUnlN"),L2=$("#ulUnlL");
+ L2.textContent=n===1?"company on the shelf today":"companies on the shelf today";
+ const ask=$("#ulUnlAsk");ask.href="https://wa.me/"+OAK_WA+"?text="+encodeURIComponent("Hi "+S_oak()+", I saw the unlisted shares section on Useful Startups. Can you check if you can get shares of a company that isn't listed there?");
+ layout();sec.hidden=false;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{vis_=e.isIntersecting;if(e.isIntersecting&&!stage.classList.contains("in")){stage.classList.add("in");let t0;const f=t=>{t0=t0||t;const p=Math.min((t-t0)/900,1);N.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};RM?(N.textContent=n):requestAnimationFrame(f)}restart()}),{threshold:.25});
+ io.observe(stage);document.addEventListener("visibilitychange",restart);
+}
+let _oak="Oak Sprouts";const S_oak=()=>_oak;
 async function homeData(){
  let rows=[];
  try{rows=((await ULData.load(["ledger"])).ledger||[]).filter(r=>clean(r["Startup Name"])&&vis(r))}catch(e){}
@@ -183,6 +261,7 @@ async function homeData(){
   const c={};rows.forEach(r=>{const x=clean(r.Sector);if(x&&!ULData.isBlank(x))c[x]=(c[x]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top.length?top[0][1]:1;
   $("#ulTrend").innerHTML=top.map(([n,k])=>`<div class="ul-bar"><span>${esc(n)}</span><em>${k}</em><i style="--w:${(k/mx*100).toFixed(0)}%"></i></div>`).join("");
   $("#ulPulse").hidden=false}
+ try{await unlHighlight(rows)}catch(e){}
  try{if(typeof SUPABASE_URL!=="undefined"){const a=await fetch(`${SUPABASE_URL}/rest/v1/articles?select=title,link,source,summary&order=published_at.desc&limit=3`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}}).then(r=>r.json());
   if(Array.isArray(a)&&a.length){$("#ulNews").hidden=false;$("#ulNewsGrid").innerHTML=a.map(x=>`<a class="ul-card rv" href="${esc(url(x.link))}" target="_blank" rel="noopener"><span class="ul-meta">${esc(x.source)}</span><h3 style="font-size:18px">${esc(x.title)}</h3><p>${esc((x.summary||"").slice(0,120))}</p></a>`).join("")}}}catch(e){}
 }

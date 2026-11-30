@@ -105,22 +105,66 @@ const css=`
 @media(max-width:800px){.hm-body{grid-template-columns:1fr}}
 .us-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 16px;padding-right:28px}
 .us-bar.in-modal{margin:0 0 22px;padding:0}
-.us-chip{font:600 11px 'IBM Plex Mono',monospace;border-radius:999px;padding:6px 12px;cursor:pointer;transition:transform .15s,background-color .15s,color .15s}
+.us-chip{position:relative;display:inline-flex;align-items:center;font:600 11px 'IBM Plex Mono',monospace;border-radius:999px;padding:6px 12px;cursor:pointer;transition:transform .15s,background-color .2s,color .2s,border-color .2s,background-size .4s cubic-bezier(.2,.8,.2,1)}
 .us-chip:active{transform:scale(.97)}
-.us-chip.avail{background:rgba(217,164,65,.16);color:var(--gold);border:1px solid var(--gold)}
-.us-chip.avail{animation:us-chip 2.4s ease-in-out infinite}
-.us-chip.avail::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:8px;vertical-align:1px;animation:us-dot 1.5s ease-in-out infinite}
+/* available: gold chip, live green dot, a light sweep every few seconds, arrow that leans in on hover */
+.us-chip.avail{overflow:hidden;background:rgba(217,164,65,.16);color:var(--gold);border:1px solid var(--gold);animation:us-chip 2.4s ease-in-out infinite}
+.us-chip.avail::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:8px;animation:us-dot 1.5s ease-in-out infinite}
+.us-chip.avail::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,236,190,.6),transparent);transform:skewX(-18deg);animation:us-shine 4.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.55s);pointer-events:none}
+.us-chip.avail .us-arr{display:inline-block;margin-left:7px;font-size:14px;line-height:1;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.us-chip.avail:hover{background:var(--gold);color:var(--ink)}
+.us-chip.avail:hover .us-arr{transform:translateX(4px)}
 @keyframes us-dot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,.75),0 0 10px 2px rgba(74,222,128,.95)}55%{opacity:.3;box-shadow:0 0 0 9px rgba(74,222,128,0),0 0 2px 0 rgba(74,222,128,.2)}}
 @keyframes us-chip{50%{box-shadow:0 0 0 4px rgba(217,164,65,.16)}}
-@media(prefers-reduced-motion:reduce){.us-chip.avail,.us-chip.avail::before{animation:none}}
-.us-chip.avail:hover{background:var(--gold);color:var(--ink)}
-.us-chip.req{background:transparent;color:var(--paper-dim);border:1px dashed var(--paper-dim)}
-.us-chip.req:hover{color:var(--paper);border-color:var(--paper)}
+@keyframes us-shine{0%,60%{left:-60%}100%{left:140%}}
+/* request: dashed chip with a plus that pings, then fills with gold on hover */
+.us-chip.req{padding:5px 12px 5px 6px;gap:8px;color:var(--paper-dim);border:1px dashed rgba(242,239,233,.45);background:linear-gradient(var(--gold),var(--gold)) no-repeat left center/0% 100%}
+.us-chip.req .us-plus{position:relative;flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font:500 13px/1 'IBM Plex Mono',monospace;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.us-chip.req .us-plus::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--gold);opacity:0;animation:us-ping 3.4s ease-out infinite;animation-delay:calc(var(--i,0)*-.45s)}
+.us-chip.req:hover{background-size:100% 100%;color:var(--ink);border-style:solid;border-color:var(--gold)}
+.us-chip.req:hover .us-plus{transform:rotate(90deg) scale(1.12)}
+.us-chip.req:hover .us-plus::after{animation:none}
+@keyframes us-ping{0%{transform:scale(1);opacity:.9}55%,100%{transform:scale(2.3);opacity:0}}
+/* investment summary tag on the card */
+.us-doc{display:inline-flex;align-items:center;gap:6px;font:600 10.5px 'IBM Plex Mono',monospace;color:var(--teal);border:1px solid rgba(58,143,138,.55);border-radius:999px;padding:4px 10px 4px 8px}
+.us-doc svg{width:12px;height:12px;animation:us-bob 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.3s)}
+@keyframes us-bob{50%{transform:translateY(-2px)}}
 .us-sub{font:11px 'IBM Plex Mono',monospace;color:var(--paper-dim)}
+.card.has-unl{box-shadow:inset 0 0 0 1px rgba(217,164,65,.2)}
 .us-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.us-alt{font:12px 'IBM Plex Mono',monospace;color:var(--paper);border:1px solid var(--rule);padding:11px 14px;border-radius:3px;text-decoration:none}
+.us-alt{font:12px 'IBM Plex Mono',monospace;color:var(--paper);border:1px solid var(--rule);padding:11px 14px;border-radius:3px;text-decoration:none;cursor:pointer;background:transparent;transition:border-color .2s,color .2s,transform .15s}
 .us-alt:hover{border-color:var(--gold);color:var(--gold)}
+.us-alt:active{transform:scale(.97)}
 .us-note{font-size:12px;line-height:1.55;color:var(--paper-dim);margin:22px 0 0}
+/* investment summary block inside the popup */
+.us-sum{margin:20px 0 22px;border:1px solid rgba(58,143,138,.55);border-radius:12px;background:rgba(58,143,138,.07);padding:16px 18px}
+.us-sum-head{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.us-sum-head b{display:block;font:500 17px 'Fraunces',serif;color:var(--paper)}
+.us-sum-head span.d{display:block;font-size:12.5px;color:var(--paper-dim);margin-top:3px}
+.us-sum-btns{display:flex;gap:8px;flex-wrap:wrap}
+.us-sum-btn{display:inline-flex;align-items:center;gap:8px;font:600 12px 'IBM Plex Mono',monospace;color:var(--ink);background:var(--teal);border:1px solid var(--teal);border-radius:6px;padding:10px 14px;cursor:pointer;transition:transform .15s,filter .2s}
+.us-sum-btn:hover{filter:brightness(1.12)}.us-sum-btn:active{transform:scale(.97)}
+.us-sum-btn svg{width:14px;height:14px;transition:transform .3s}
+.us-sum-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.us-sum-frame{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.us-sum-frame.open{grid-template-rows:1fr}
+.us-sum-frame>div{overflow:hidden;min-height:0}
+.us-sum-frame iframe{display:block;width:100%;height:540px;border:1px solid var(--rule);border-radius:8px;margin-top:14px;background:#fff}
+@media(max-width:600px){.us-sum-frame iframe{height:420px}}
+/* "Unlisted shares" filter button in the filter bar */
+.unl-filter{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font:600 12px 'IBM Plex Mono',monospace;color:var(--gold);background:rgba(217,164,65,.1);border:1px solid var(--gold);border-radius:999px;padding:9px 14px;cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s,transform .15s}
+.unl-filter[hidden]{display:none}
+.unl-filter:hover{background:rgba(217,164,65,.22)}
+.unl-filter:active{transform:scale(.97)}
+.unl-filter .unl-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:us-dot 1.5s ease-in-out infinite}
+.unl-filter .n{font-weight:600;background:var(--gold);color:var(--ink);border-radius:999px;padding:1px 8px;min-width:18px;text-align:center}
+.unl-filter[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.unl-filter[aria-pressed=true] .n{background:var(--ink);color:var(--gold)}
+.unl-filter .x{font-size:15px;line-height:1;margin-left:-2px}
+.unl-filter.pop .n{animation:us-count .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes us-count{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@media(max-width:760px){.unl-filter{margin-left:0;width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.us-chip,.us-chip.avail,.us-chip.avail::before,.us-chip.avail::after,.us-chip.req .us-plus::after,.us-doc svg,.unl-filter .unl-dot,.unl-filter.pop .n{animation:none!important}.us-sum-frame{transition:none}.us-chip.req,.us-chip.req .us-plus,.us-chip.avail .us-arr{transition:none}}
 .ledger-news{margin:26px 0 24px;border-top:1px dashed var(--rule);padding-top:20px}
 .ledger-news a.ln-item{display:block;padding:11px 0;border-bottom:1px solid var(--rule);color:var(--paper);text-decoration:none;font-size:14px;line-height:1.4}
 .ledger-news a.ln-item:hover{color:var(--gold)}
@@ -285,7 +329,7 @@ const baseSet=window.setLedger;
 let hashDone=false;
 function openHash(){if(hashDone||typeof ALL==="undefined")return;const m=location.hash.match(/^#s=(.+)$/);if(!m)return;let n="";try{n=decodeURIComponent(m[1]).toLowerCase()}catch(x){return}
   const row=ALL.find(r=>cl(r["Startup Name"]).toLowerCase()===n);if(row&&typeof window.openModal==="function"){hashDone=true;window.openModal(row)}}
-if(typeof baseSet==="function")window.setLedger=function(r){baseSet(r);fixNames();if(typeof applyFilters==="function")applyFilters();openHash()};
+if(typeof baseSet==="function")window.setLedger=function(r){baseSet(r);fixNames();syncUnlBtn();if(typeof applyFilters==="function")applyFilters();openHash()};
 const baseFounder=window.openFounderPopup;
 if(typeof baseFounder==="function")window.openFounderPopup=function(n){baseFounder(n);const h=document.querySelector("#listModalContent h2");if(h)h.textContent=pc(h.textContent)};
 fixNames();
@@ -307,19 +351,54 @@ function loadUnl(){
       if(/^(no|false|0|hide|hidden)$/i.test(cl(r["Visible"])))return;
       [unlName(r)].concat(cl(r["Also Known As"]).split(",")).forEach(n=>{if(n&&n.trim())m.set(nk(n),r)});
     });
-    UNL=m;if(typeof applyFilters==="function")applyFilters();
+    UNL=m;syncUnlBtn();if(typeof applyFilters==="function")applyFilters();
   }).catch(()=>{UNL=null});
 }
+/* "Unlisted shares" filter button (sits in the filter bar). Shows how many Ledger startups are available; click to show only those.
+   ledger.html#unlisted opens the Ledger with it already switched on (the home page highlight uses this). */
+let wantUnl=/(^|[#&])unlisted\b/.test(location.hash),lastN=-1;
+window.ULUnlisted={has:r=>ustatus(r)==="avail"};
+function unlCount(){return typeof ALL==="undefined"||!ALL||!UNL?0:ALL.filter(r=>ustatus(r)==="avail").length}
+function syncUnlBtn(){
+  const b=document.getElementById("unlFilter");if(!b)return;
+  const n=unlCount();
+  if(!n){b.hidden=true;if(UNL&&typeof ALL!=="undefined"&&ALL&&ALL.length){window.__unlOnly=false;wantUnl=false}return}
+  if(wantUnl){window.__unlOnly=true;wantUnl=false}
+  const on=!!window.__unlOnly;
+  b.hidden=false;b.setAttribute("aria-pressed",on);
+  b.innerHTML=`<i class="unl-dot"></i><span>${on?"Unlisted only":"Unlisted shares"}</span><b class="n">${n}</b>${on?'<span class="x" aria-hidden="true">×</span>':""}`;
+  if(n!==lastN){lastN=n;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+}
+const ub=document.getElementById("unlFilter");
+if(ub)ub.addEventListener("click",()=>{
+  window.__unlOnly=!window.__unlOnly;syncUnlBtn();
+  const g=document.getElementById("grid");if(g){g.classList.remove("ul-enter");void g.offsetWidth;g.classList.add("ul-enter");setTimeout(()=>g.classList.remove("ul-enter"),1100)}
+  if(typeof applyFilters==="function")applyFilters();
+});
 const ustatus=row=>UNL?(UNL.has(nk(row["Startup Name"]))?"avail":"request"):null;
 const wa=msg=>`https://wa.me/${OAK.whatsapp}?text=${encodeURIComponent(msg)}`;
+const sumOf=u=>cl(u&&(u["Investment Summary"]||u["One Pager"]||u["One-Pager"]||u["One pager"]||u["Summary"]));
+const driveId=u=>{const m=String(u).match(/\/d\/([\w-]+)/)||String(u).match(/[?&]id=([\w-]+)/);return m?m[1]:""};
+const DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
 function bar(row,s){
   const b=document.createElement("div");b.className="us-bar";
-  b.innerHTML=s==="avail"?`<button type="button" class="us-chip avail">Unlisted shares available</button><span class="us-sub">via ${esc(OAK.name)}</span>`
-    :`<button type="button" class="us-chip req">Want to buy unlisted shares?</button>`;
+  const u=s==="avail"&&UNL?UNL.get(nk(row["Startup Name"])):null;
+  b.innerHTML=s==="avail"?`<button type="button" class="us-chip avail">Unlisted shares available<span class="us-arr" aria-hidden="true">›</span></button>${sumOf(u)?`<span class="us-doc">${DOC}Summary ready</span>`:`<span class="us-sub">via ${esc(OAK.name)}</span>`}`
+    :`<button type="button" class="us-chip req"><span class="us-plus" aria-hidden="true">+</span>Want to buy unlisted shares?</button>`;
   b.querySelector("button").addEventListener("click",e=>{e.stopPropagation();openUnl(row,s)});
   return b;
 }
 const DISC="Unlisted shares are not traded on a stock exchange. They carry higher risk, can be hard to sell and are priced by negotiation. This is information, not investment advice.";
+function summaryBlock(link){
+  if(!link||!/^https?:\/\//i.test(link))return"";
+  const id=/drive\.google\.com|docs\.google\.com/.test(link)?driveId(link):"";
+  const open=id?`https://drive.google.com/file/d/${id}/view`:link;
+  const dl=id?`https://drive.google.com/uc?export=download&id=${id}`:"";
+  return `<div class="us-sum" data-id="${esc(id)}"><div class="us-sum-head"><div><b>Investment summary</b><span class="d">One page on the company. Read it before you call.</span></div>
+    <div class="us-sum-btns">${id?`<button type="button" class="us-sum-btn" aria-expanded="false">${DOC}<span>Read it here</span></button>`:`<a class="us-sum-btn" href="${esc(open)}" target="_blank" rel="noopener">${DOC}Open the summary</a>`}
+    ${id?`<a class="us-alt" href="${esc(open)}" target="_blank" rel="noopener">Open in new tab</a><a class="us-alt" href="${esc(dl)}" target="_blank" rel="noopener">Download</a>`:""}</div></div>
+    ${id?`<div class="us-sum-frame"><div></div></div>`:""}</div>`;
+}
 function openUnl(row,s){
   const name=esc(cl(row["Startup Name"])),raw=cl(row["Startup Name"]);
   let ov=document.getElementById("unlOverlay");
@@ -334,6 +413,7 @@ function openUnl(row,s){
     const u=UNL.get(nk(raw))||{},price=cl(u["Indicative Price"]),min=cl(u["Min Investment"]);
     m.innerHTML=`<button class="modal-close" id="unlX">&times;</button><h2>${name}: unlisted shares</h2>
       <p class="modal-tagline">${esc(OAK.name)} deals in unlisted shares and currently has <b>${name}</b> available. Contact us for the latest availability and price.</p>
+      ${summaryBlock(sumOf(u))}
       ${price||min?`<div class="field-grid">${price?`<div class="field"><label>Indicative price</label><div>${esc(price)}</div></div>`:""}${min?`<div class="field"><label>Minimum investment</label><div>${esc(min)}</div></div>`:""}</div>`:""}
       <div class="us-actions">${links(`Hi ${OAK.name}, I'm interested in unlisted shares of ${raw}. Please share availability and price.`)}</div>
       <p class="us-note">${DISC}</p>`;
@@ -349,6 +429,11 @@ function openUnl(row,s){
     m.querySelector("#unlForm").onsubmit=e=>{e.preventDefault();const f=e.target;
       window.open(wa(`Hi ${OAK.name}, I'd like to buy unlisted shares of ${raw}. Please check if you can source them.\nName: ${f.n.value.trim()}\nContact: ${f.c.value.trim()}${f.a.value.trim()?"\nBudget: "+f.a.value.trim():""}`),"_blank","noopener")};
   }
+  const sb=m.querySelector(".us-sum-btn[aria-expanded]");
+  if(sb){const box=m.querySelector(".us-sum"),fr=box.querySelector(".us-sum-frame"),inner=fr.firstElementChild;
+    sb.onclick=()=>{const open=!fr.classList.contains("open");
+      if(open&&!inner.firstChild){const f=document.createElement("iframe");f.title="Investment summary for "+raw;f.loading="lazy";f.src=`https://drive.google.com/file/d/${box.dataset.id}/preview`;inner.appendChild(f)}
+      fr.classList.toggle("open",open);sb.setAttribute("aria-expanded",open);sb.querySelector("span").textContent=open?"Hide summary":"Read it here"}}
   m.querySelector("#unlX").onclick=()=>ov.classList.remove("open");
   ov.classList.add("open");
 }
@@ -358,7 +443,7 @@ function decorate(list){
     const row=list[i];if(!row||!card.classList.contains("card"))return;
     card.style.setProperty("--i",Math.min(i,14));
     card.querySelectorAll(".us-bar").forEach(x=>x.remove());
-    const s=ustatus(row);if(s)card.insertBefore(bar(row,s),card.firstChild);
+    const s=ustatus(row);card.classList.toggle("has-unl",s==="avail");if(s)card.insertBefore(bar(row,s),card.firstChild);
   });
   if(!decorate.done&&list.length){decorate.done=1;grid.classList.add("ul-enter");setTimeout(()=>grid.classList.remove("ul-enter"),1100)}
 }
