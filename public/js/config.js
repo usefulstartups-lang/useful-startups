@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 // Your website's address. Used in share links and on shared reports.
 // (You can also override it from the Sheet: add a Settings row  site_url | https://yourdomain)
-const SITE_URL = 'https://usefulstartups.in';
+const SITE_URL = 'https://usefulstartups.com';
 
 // The Google Apps Script "web app" URL that receives the Contact form, "Suggest a startup" and missed searches.
 // Paste the /exec URL you get after deploying google-sheet/forms.gs (see README, step 3).
