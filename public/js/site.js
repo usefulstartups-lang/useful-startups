@@ -10,7 +10,7 @@ settings:{site_name:"Useful Startups",tagline:"India's startup ledger and news, 
  cta1_label:"Explore the Ledger",cta1_url:"ledger.html",cta2_label:"Read the news",cta2_url:"news.html",
  search_title:"Search",search_intro:"Startups, founders, news and pages, all in one place.",about_title:"About us",about_intro:"Why this exists and what we believe.",
  team_title:"The team",team_intro:"The people behind the ledger.",
- failed_show:"yes",failed_url:"https://failedstartups.in/",failed_bar:"Curious about the ones that didn't make it?",failed_cta:"Explore failed startups",failed_card_title:"Learn from startups that failed",failed_card_text:"Every shutdown carries a lesson. Browse postmortems, failure reasons and patterns on Failed Startups.",support_title:"Buy Me a Coffee",coffee_message:"Good things take support! Your contributions keep us motivated to keep this website running, growing and bringing you more valuable content. Every little contribution makes a difference. ❤️",contact_title:"Get in touch",contact_intro:"Questions, corrections or partnerships — we read everything.",
+ duniya_show:"yes",duniya_url:"https://startuphub.team-oaksprouts.workers.dev/",duniya_name:"StartupDuniya",duniya_bar:"Meet StartupDuniya, our sister site.",duniya_cta:"Visit StartupDuniya",duniya_card_text:"Same family, another corner of the startup world. Come and see what StartupDuniya has for you.",failed_name:"Failed Startups",family_title:"Meet the rest of the family",family_here_text:"India's startup Ledger and news: funding, founders and facts, one row at a time.",failed_show:"yes",failed_url:"https://failedstartups.in/",failed_bar:"Curious about the ones that didn't make it?",failed_cta:"Explore failed startups",failed_card_title:"Learn from startups that failed",failed_card_text:"Every shutdown carries a lesson. Browse postmortems, failure reasons and patterns on Failed Startups.",support_title:"Buy Me a Coffee",coffee_message:"Good things take support! Your contributions keep us motivated to keep this website running, growing and bringing you more valuable content. Every little contribution makes a difference. ❤️",contact_title:"Get in touch",contact_intro:"Questions, corrections or partnerships — we read everything.",
  terms_title:"Terms of Use",terms_intro:"The rules for using this website.",
  privacy_title:"Privacy Policy",privacy_intro:"What we collect and why.",
  legal_updated:"",contact_email:"hello@example.com",contact_phone:"",address:"",
@@ -40,6 +40,10 @@ pages:[
 // ====== helpers ======
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sisters=S=>{const on=(u,sh)=>u&&!/^(no|false|0|hide)$/i.test(sh||"yes");const a=[];
+ if(on(S.duniya_url,S.duniya_show))a.push({k:"duniya",name:S.duniya_name,url:S.duniya_url,bar:S.duniya_bar,cta:S.duniya_cta,text:S.duniya_card_text});
+ if(on(S.failed_url,S.failed_show))a.push({k:"failed",name:S.failed_name,url:S.failed_url,bar:S.failed_bar,cta:S.failed_cta,text:S.failed_card_text});
+ return a};
 const url=u=>/^\s*(javascript|data|vbscript):/i.test(u)?"#":u;
 const clean=v=>{v=(v||"").trim();return v==="-"?"":v};
 const pc=v=>String(v==null?"":v).trim().toLowerCase().replace(/(^|[\s\-'’.(\/])([a-z\u00c0-\u024f])/g,(m,a,b)=>a+b.toUpperCase());
@@ -79,9 +83,17 @@ function shell(S,nav){
  const loc=(r,w)=>{const l=(r.Location||"header").toLowerCase();return l==="both"||l===w};
  const mark=S.logo_url?`<img src="${esc(drive(S.logo_url))}" alt="">`:esc(initials(S.site_name).charAt(0));
  const brand=`<a class="ul-brand" href="index.html"><span class="ul-mark">${mark}</span><span>${esc(S.site_name)}</span></a>`;
-const fOn=S.failed_url&&!/^(no|false|0|hide)$/i.test(S.failed_show);let fDone=false;try{fDone=localStorage.getItem("ul_failed_bar")==="1"}catch(e){}
- if(fOn&&!fDone){const ab=document.createElement("div");ab.className="ul-announce";ab.innerHTML=`<span>${esc(S.failed_bar)} <a href="${esc(url(S.failed_url))}" target="_blank" rel="noopener">${esc(S.failed_cta)} →</a></span><button type="button" aria-label="Dismiss">×</button>`;
-  ab.querySelector("button").onclick=()=>{ab.remove();try{localStorage.setItem("ul_failed_bar","1")}catch(e){}};document.body.insertBefore(ab,document.body.firstChild)}
+const SIS=sisters(S);let fDone=false;try{fDone=localStorage.getItem("ul_family_bar")==="1"}catch(e){}
+ if(SIS.length&&!fDone){const ab=document.createElement("div");ab.className="ul-announce";
+  ab.innerHTML=`<span class="ul-ann-msg" aria-live="polite"></span><button type="button" aria-label="Dismiss">×</button>`;
+  const msg=ab.querySelector(".ul-ann-msg");let i=0,paused=false,tm=null;
+  const show=()=>{const x=SIS[i];msg.innerHTML=`<i class="ul-ann-dot ${x.k}"></i>${esc(x.bar)} <a href="${esc(url(x.url))}" target="_blank" rel="noopener">${esc(x.cta)} →</a>`};
+  show();
+  if(SIS.length>1&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)){
+   ab.addEventListener("mouseenter",()=>paused=true);ab.addEventListener("mouseleave",()=>paused=false);
+   tm=setInterval(()=>{if(paused||document.hidden)return;msg.classList.add("out");setTimeout(()=>{i=(i+1)%SIS.length;show();msg.classList.remove("out")},350)},6500)}
+  ab.querySelector("button").onclick=()=>{clearInterval(tm);ab.remove();try{localStorage.setItem("ul_family_bar","1")}catch(e){}};
+  document.body.insertBefore(ab,document.body.firstChild)}
   const nv=document.createElement("div");nv.className="ul-nav";
  nv.innerHTML=`<div class="ul-nav-in">${brand}<nav class="ul-links" id="ulLinks">${items.filter(r=>loc(r,"header")).map(link).join("")}</nav><button class="ul-burger" aria-label="Menu" id="ulBurger">☰</button></div>`;
  document.body.insertBefore(nv,document.querySelector(".ul-announce")?document.querySelector(".ul-announce").nextSibling:document.body.firstChild);
@@ -109,7 +121,7 @@ const fOn=S.failed_url&&!/^(no|false|0|hide)$/i.test(S.failed_show);let fDone=fa
 const oak=S.oak_url&&!/^(no|false|0|hide)$/i.test(S.oak_show)?`<div class="ul-oak"><div class="ul-oak-in"><div class="ul-oak-logo">${S.oak_logo?`<img src="${esc(drive(S.oak_logo))}" alt="${esc(S.oak_name)} logo" loading="lazy">`:""}</div><div class="ul-oak-body"><h3>${esc(S.oak_name)}</h3><p>${esc(S.oak_text)}</p>${S.oak_badge?`<span class="ul-oak-badge">${esc(S.oak_badge)}</span>`:""}</div><a class="ul-oak-cta" href="${esc(url(S.oak_url))}" target="_blank" rel="noopener">${esc(S.oak_cta)} <span aria-hidden="true">→</span></a></div></div>`:"";
   ft.innerHTML=oak+`<div class="ul-foot-in"><div class="ul-fb">${brand}<p>${esc(S.footer_blurb)}</p><div class="ul-socs">${soc}</div></div>
  <div class="ul-groups">${cols}</div><div><h4>Get in touch</h4>${ct}</div></div>
- <div class="ul-copy"><span>${esc(S.copyright)}</span><a href="#" style="display:inline" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top</a></div>`;
+ ${sisters(S).length?`<div class="ul-fam-foot"><span>The family</span><a href="index.html">${esc(S.site_name)}</a>${sisters(S).map(x=>`<a href="${esc(url(x.url))}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join("")}</div>`:""}<div class="ul-copy"><span>${esc(S.copyright)}</span><a href="#" style="display:inline" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top</a></div>`;
  document.body.appendChild(ft);
  const h=nv.offsetHeight;if(h)document.documentElement.style.setProperty("--ul-nav-h",h+"px");
 }
@@ -174,7 +186,12 @@ async function homePage(S,P,H){
  <div class="ul-pulse-side"><div class="ul-box rv"><h3>Recently added</h3><div id="ulRecent"></div></div>
  <div class="ul-box rv"><h3>Trending sectors</h3><div id="ulTrend"></div></div>
  <a class="ul-box ul-mapcta rv" href="ledger.html#heatmap"><h3>Heat map</h3><p>See which states India's startups are based in →</p></a></div></div></div></section>
- ${S.failed_url&&!/^(no|false|0|hide)$/i.test(S.failed_show)?`<section class="ul-sec ul-failed-band"><div class="ul-wrap"><a class="ul-failed-cta rv" href="${esc(url(S.failed_url))}" target="_blank" rel="noopener"><span class="e">†</span><div><h3>${esc(S.failed_card_title)}</h3><p>${esc(S.failed_card_text)}</p></div><span class="ul-more">${esc(S.failed_cta)} →</span></a></div></section>`:""}
+ ${(()=>{const SI=sisters(S);if(!SI.length)return"";
+  const ic={duniya:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.9 2.7 15.1 0 18M12 3c-2.7 2.9-2.7 15.1 0 18"/></svg>',failed:"†"};
+  const w=["","One","Two","Three"][SI.length+1]||"";
+  return `<section class="ul-sec ul-family"><div class="ul-wrap"><h2 class="ul-fam-h rv">${esc(S.family_title)}</h2><p class="ul-fam-p rv">${w} site${SI.length?"s":""} built by the same team, each looking at India's startups from a different side.</p>
+  <div class="ul-fam-grid"><div class="ul-fam-card here rv"><span class="e">${esc(initials(S.site_name).charAt(0))}</span><h3>${esc(S.site_name)}</h3><p>${esc(S.family_here_text)}</p><span class="ul-fam-tag">You are here</span></div>
+  ${SI.map(x=>`<a class="ul-fam-card ${x.k} rv" href="${esc(url(x.url))}" target="_blank" rel="noopener"><span class="e">${ic[x.k]}</span><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p><span class="ul-more">${esc(x.cta)} →</span></a>`).join("")}</div></div></section>`})()}
  ${steps.length?`<section class="ul-sec"><div class="ul-wrap"><h2>How it works</h2><ol class="ul-steps">${steps.map((r,i)=>`<li class="rv"><span class="ul-num">${String(i+1).padStart(2,"0")}</span><h3>${esc(r.Heading)}</h3><p>${inline(r.Body)}</p></li>`).join("")}</ol></div></section>`:""}
  <section class="ul-sec"><div class="ul-wrap"><div class="ul-eyebrow">Explore</div><h2>Everything in one place</h2><div class="ul-grid">${cards.map(r=>`<a class="ul-card rv" href="${esc(url(clean(r.Link)||"#"))}"><h3>${esc(r.Heading)}</h3><p>${inline(r.Body)}</p><span class="ul-more">Open →</span></a>`).join("")}</div></div></section>
  <section class="ul-sec ul-beer-band"><div class="ul-wrap"><a class="ul-beer-cta rv" href="support.html"><span class="e">☕</span><div><h3>Enjoying Useful Startups?</h3><p>Buy us a coffee and help keep it running.</p></div><span class="ul-more">Support us →</span></a></div></section>
@@ -244,6 +261,7 @@ async function unlHighlight(rows){
 }
 let _oak="Oak Sprouts";const S_oak=()=>_oak;
 async function homeData(){
+ document.querySelectorAll(".ul-fam-card:not(.here)").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")}));
  let rows=[];
  try{rows=((await ULData.load(["ledger"])).ledger||[]).filter(r=>clean(r["Startup Name"])&&vis(r))}catch(e){}
  const tp=$("#ulTapeIn");
