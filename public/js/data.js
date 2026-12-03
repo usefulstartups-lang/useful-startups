@@ -50,8 +50,21 @@
     return ALIAS[low] || titleCase(low);
   }
 
+  // Same startup listed twice (e.g. "Blinkit" and "Blinkit Pvt Ltd")? Show only the first one.
+  function nameKey(n) { return String(n || "").toLowerCase().replace(/\b(pvt|private|ltd|limited|llp|inc)\b/g, " ").replace(/[^a-z0-9]/g, ""); }
+  function dropDuplicates(rows) {
+    var seen = {};
+    return rows.filter(function (r) {
+      var k = nameKey(r["Startup Name"]);
+      if (!k) return true;
+      if (seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
+
   function tidyLedger(rows) {
     if (!rows) return rows;
+    rows = dropDuplicates(rows);
     var forms = {};                                                       // sector spelling -> use the most common one
     rows.forEach(function (r) {
       if (r._tidy) return;
